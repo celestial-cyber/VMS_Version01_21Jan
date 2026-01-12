@@ -211,6 +211,15 @@ if(empty($id))
                                     </td>
                                     <td>
                                         <div class="d-flex gap-2">
+                                            <?php if ($row['status'] == 0): ?>
+                                            <form method="POST" action="member_manage_visitors.php" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']?>">
+                                                <input type="hidden" name="checkin_visitor_id" value="<?php echo $row['id'];?>">
+                                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Check in this visitor?')">
+                                                    <i class="fa-solid fa-sign-in-alt me-1"></i>Check In
+                                                </button>
+                                            </form>
+                                            <?php endif; ?>
                                             <a href="member_edit_visitors.php?id=<?php echo $row['id'];?>" class="btn btn-sm btn-outline-primary">
                                                 <i class="fa-solid fa-pencil me-1"></i><?php echo $row['status']==1? 'Edit' : 'View';?>
                                             </a>
@@ -226,6 +235,18 @@ if(empty($id))
                                 </tr>
                             <?php $sn++; }
                         } else {
+                            if(isset($_POST['checkin_visitor_id'])){
+                                $id_to_checkin = $_POST['checkin_visitor_id'];
+                                $stmt = $conn->prepare("UPDATE vms_visitors SET status=1, in_time=NOW() WHERE id=? AND status=0");
+                                $stmt->bind_param("i", $id_to_checkin);
+                                if ($stmt->execute()) {
+                                    echo "<script>alert('Visitor checked in successfully');</script>";
+                                    echo "<script>window.location.href='member_manage_visitors.php';</script>";
+                                } else {
+                                    echo "<script>alert('Error checking in visitor: ". $stmt->error. "');</script>";
+                                }
+                                $stmt->close();
+                            }
                             if(isset($_POST['delete_visitor_id'])){
                                 $id_to_delete = $_POST['delete_visitor_id'];
                                 $stmt = $conn->prepare("DELETE FROM vms_visitors WHERE id=?");

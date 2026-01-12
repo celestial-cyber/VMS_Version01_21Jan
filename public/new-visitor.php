@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sbt-vstr'])) {
         $relation = htmlspecialchars($_POST['relation'] ?? ''); // Added relation
 
         // Get admin ID from session
-        $added_by = $_SESSION['id'] ?? null;
+        $added_by = ($_SESSION['role'] ?? '' === 'admin') ? null : ($_SESSION['id'] ?? null);
         error_log('SESSION ID = ' . ($added_by ?? 'NOT SET'));
 
         // Merge first + last name into full_name
@@ -77,20 +77,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sbt-vstr'])) {
         } else {
             error_log("Validation passed, proceeding with database insertion");
             // Default values for other fields
-            $in_time = date('Y-m-d H:i:s');
-            $status = 1; // Default status: In
+            $status = 0; // Default status: Not checked in
             $visitor_type = 'regular'; // Default type
             $registration_type = 'beforehand'; // Default registration type
 
             // Insert into database
             $stmt = $conn->prepare("INSERT INTO vms_visitors 
-                (event_id, name, email, mobile, address, department, gender, year_of_graduation, roll_number, added_by, relation, in_time, visitor_type, registration_type, status) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"); // Added relation to query
+                (event_id, name, email, mobile, address, department, gender, year_of_graduation, roll_number, added_by, relation, visitor_type, registration_type, status) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"); // Added relation to query
 
             if ($stmt) {
-                // Corrected bind_param string (15 parameters: i, s, s, s, s, s, s, i, s, i, s, s, s, s, i)
+                // Corrected bind_param string (14 parameters: i, s, s, s, s, s, s, i, s, i, s, s, s, i)
                 $stmt->bind_param(
-    "issssssississsi",
+    "issssssississi",
     $event_id,
     $full_name,
     $email,
@@ -102,7 +101,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sbt-vstr'])) {
     $roll_number,   // string
     $added_by,      // int
     $relation,
-    $in_time,
     $visitor_type,
     $registration_type,
     $status

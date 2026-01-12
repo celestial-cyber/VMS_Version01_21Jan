@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $added_by = null; // NULL for self-registered alumni (no admin user assigned)
             $registration_type = 'regular';
-            $visitor_status_int = 1; // 1 = "In" status for new registrations
+            $visitor_status_int = 0; // 0 = "Not checked in" status for new registrations
             $event_id = 1; // Default event: "Annual Alumni Meet"
             $stmt_visitor->bind_param(
                 'ssssssissi',

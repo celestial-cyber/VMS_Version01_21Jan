@@ -10,6 +10,24 @@ if(empty($id))
 }
 
 // ----- POST handlers (centralized) -----
+// Handle visitor check-in
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkin_visitor_id'])) {
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== ($_SESSION['csrf_token'] ?? '')) {
+        die('Invalid CSRF token');
+    }
+    $checkin_id = intval($_POST['checkin_visitor_id']);
+    if ($checkin_id > 0) {
+        $cstmt = $conn->prepare("UPDATE vms_visitors SET status=1, in_time=NOW() WHERE id = ? AND status=0");
+        if ($cstmt) {
+            $cstmt->bind_param('i', $checkin_id);
+            $cstmt->execute();
+            $cstmt->close();
+        }
+    }
+    header('Location: manage-visitors.php');
+    exit();
+}
+
 // Handle visitor deletion
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_visitor_id'])) {
     if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== ($_SESSION['csrf_token'] ?? '')) {
@@ -221,6 +239,15 @@ $offset = ($page - 1) * $perPage;
                                     <td><?php echo !empty($row['goodies_list']) ? htmlspecialchars($row['goodies_list']) : 'None'; ?></td>
                                     <td>
                                         <div class="d-flex gap-2">
+                                            <?php if ($row['status'] == 0): ?>
+                                            <form method="POST" action="manage-visitors.php" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                                                <input type="hidden" name="checkin_visitor_id" value="<?php echo $row['id']; ?>">
+                                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Check in this visitor?')">
+                                                    <i class="fa-solid fa-sign-in-alt me-1"></i>Check In
+                                                </button>
+                                            </form>
+                                            <?php endif; ?>
                                             <a href="edit-visitor.php?id=<?php echo $row['id'];?>" class="btn btn-sm btn-outline-primary">
                                                 <i class="fa-solid fa-pencil me-1"></i><?php echo $row['status']==1 ? 'Edit' : 'View'; ?>
                                             </a>
@@ -289,6 +316,15 @@ $offset = ($page - 1) * $perPage;
                                     <td><?php echo isset($row['added_by_name']) ? htmlspecialchars($row['added_by_name']) : 'N/A'; ?></td>
                                     <td>
                                         <div class="d-flex gap-2">
+                                            <?php if ($row['status'] == 0): ?>
+                                            <form method="POST" action="manage-visitors.php" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
+                                                <input type="hidden" name="checkin_visitor_id" value="<?php echo $row['id']; ?>">
+                                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Check in this visitor?')">
+                                                    <i class="fa-solid fa-sign-in-alt me-1"></i>Check In
+                                                </button>
+                                            </form>
+                                            <?php endif; ?>
                                             <a href="edit-visitor.php?id=<?php echo $row['id'];?>" class="btn btn-sm btn-outline-primary">
                                                 <i class="fa-solid fa-pencil me-1"></i><?php echo $row['status']==1 ? 'Edit' : 'View'; ?>
                                             </a>

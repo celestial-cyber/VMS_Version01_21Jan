@@ -85,8 +85,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import'])) {
     
     if ($record) {
         // Insert into main visitors table with added_by and visitor_type
-        $insert_sql = "INSERT INTO vms_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, in_time, status, added_by, visitor_type)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), 1, ?, 'regular')";
+        $insert_sql = "INSERT INTO vms_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, status, added_by, visitor_type)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'regular')";
         $stmt = $conn->prepare($insert_sql);
         $user_id = $_SESSION['id']; // Get the current user ID
         $stmt->bind_param("isssssssi", $record['event_id'], $record['name'], $record['email'], $record['mobile'],

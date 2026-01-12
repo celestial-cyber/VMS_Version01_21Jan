@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alumni_submit'])) {
             );
 
             $added_by = null;
-            $visitor_status = 1;
+            $visitor_status = 0;
             $visitor_type = 'regular';
             $registration_type = 'beforehand';
             $stmt->bind_param(
@@ -428,20 +428,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alumni_submit'])) {
         <!-- Alumni Registration Tab -->
         <div id="alumni-tab" class="tab-content active">
             <?php if ($alumni_success): ?>
-                <div class="success-message">
+                <div class="success-message" id="success-message">
                     <i class="fas fa-check-circle"></i>
                     <h3>Registration Successful!</h3>
                     <p>Thank you for registering. Your information has been recorded.</p>
                     <button onclick="resetAlumniForm()" class="btn-primary">Register Another</button>
                 </div>
-            <?php else: ?>
-                <?php if ($alumni_error): ?>
-                    <div class="error-message">
-                        <i class="fas fa-exclamation-circle"></i>
-                        <p><?php echo htmlspecialchars($alumni_error ?? ''); ?></p>
-                    </div>
-                <?php endif; ?>
+            <?php endif; ?>
+            <?php if ($alumni_error && !$alumni_success): ?>
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p><?php echo htmlspecialchars($alumni_error ?? ''); ?></p>
+                </div>
+            <?php endif; ?>
 
+            <div class="alumni-form-container" style="display: <?php echo $alumni_success ? 'none' : 'block'; ?>;">
                 <form method="POST" action="" class="alumni-form">
                     <div class="form-row">
                         <div class="form-group">
@@ -501,7 +502,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alumni_submit'])) {
 
                     <button type="submit" name="alumni_submit" class="btn-submit">Register Now</button>
                 </form>
-            <?php endif; ?>
+            </div>
         </div>
 
         <!-- Staff Login Tab -->
@@ -534,7 +535,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alumni_submit'])) {
     </div>
 
     <footer>
-        <p>&copy; 2024 Visitor Management System. All rights reserved.</p>
+        <p>&copy; 2025 Visitor Management System. All rights reserved.</p>
     </footer>
 
     <script>
@@ -564,7 +565,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alumni_submit'])) {
         }
 
         function resetAlumniForm() {
-            location.reload();
+            const successMsg = document.getElementById('success-message');
+            if (successMsg) successMsg.style.display = 'none';
+            const formContainer = document.querySelector('.alumni-form-container');
+            if (formContainer) formContainer.style.display = 'block';
+            const form = document.querySelector('.alumni-form');
+            if (form) form.reset();
         }
 
         // Set default role selection

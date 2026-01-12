@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt_alumni->close();
 
             // Insert into visitors table
-            // Note: status is TINYINT(1): 1 = "In", 0 = "Out", we default new registrations to 1 (In)
+            // Note: status is TINYINT(1): 1 = "In", 0 = "Out", we default new registrations to 0 (Not checked in)
             // event_id defaults to 1 (Annual Alumni Meet) for self-registered alumni
             $stmt_visitor = $conn->prepare(
                 "INSERT INTO vms_visitors 
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $added_by = null; // NULL for self-registered alumni (no admin user assigned)
             $registration_type = 'regular';
-            $visitor_status_int = 1; // 1 = "In" status for new registrations
+            $visitor_status_int = 0; // 0 = "Not checked in" status for new registrations
             $event_id = 1; // Default event: "Annual Alumni Meet"
             $stmt_visitor->bind_param(
                 'ssssssissi',
